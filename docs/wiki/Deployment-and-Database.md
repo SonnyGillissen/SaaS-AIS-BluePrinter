@@ -9,6 +9,32 @@ AIS BluePrinter has two storage modes:
 
 The browser mode needs no server-side code at all. See [Getting started](Getting-Started.md).
 
+## Progressive Web App (PWA)
+
+Serve the complete repository over **HTTPS** (or `http://localhost` for development).
+The manifest and service worker use relative URLs, so root hosting and subdirectory hosting
+(including GitHub Pages project sites) both work. Serve `.webmanifest` as
+`application/manifest+json` and `.js` as JavaScript; do not rewrite these requests to HTML.
+The worker belongs beside `index.html`; no broader `Service-Worker-Allowed` scope is needed.
+
+After an online visit has successfully cached the app shell, supported browsers offer
+installation in their browser menu. **Install app** also appears in the toolbar when the
+browser exposes an install prompt. On iOS, use Safari's **Share › Add to Home Screen**.
+Browser support and installation UI vary; ordinary browser and `file://` use remain available.
+
+Offline, browser-stored blueprints can be opened, edited and exported. The app cache contains
+only the static shell and deployment configuration, not blueprints, API responses or sign-in
+tokens. Azure sign-in/import, database storage and uncached remote resource icons require
+network access. Icons can use placeholders when offline; embed them beforehand for
+self-contained image exports. An icon mirror avoids third-party requests but is not precached
+by the PWA. Server mode does not silently switch to local storage when offline.
+
+**Updates:** bump the cache revision in `service-worker.js` whenever deploying shell or
+`js/config.js` changes. Deploy all assets together. A new worker caches the complete new shell
+before it can activate, and waits for existing tabs to close rather than reloading an active
+diagram. When notified, finish saving/exporting, close all app tabs/windows and reopen.
+Clearing site data removes both the app cache and browser-stored projects; export backups first.
+
 ## One-click install with Docker
 
 Requires [Docker](https://docs.docker.com/get-docker/) with Compose v2.

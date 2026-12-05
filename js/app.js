@@ -578,6 +578,7 @@
     'export-svg': () => actions.exportAs('svg'),
     'export-drawio': () => actions.exportAs('drawio'),
     'export-archimate': () => actions.exportAs('archimate'),
+    'export-mermaid': () => actions.exportAs('mermaid'),
     undo: () => store.undo(),
     redo: () => store.redo(),
     copy: () => actions.copy(),

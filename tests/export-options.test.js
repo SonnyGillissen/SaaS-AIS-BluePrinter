@@ -150,6 +150,39 @@ function dialogHarness() {
   return { api, elements, get dialog() { return dialog; } };
 }
 
+test('Mermaid downloads source by default or a ZIP containing source and Markdown details', async () => {
+  const downloads = [];
+  const api = loadUi('exporter', {
+    ...AISBP,
+    Dom: { download: (content, name, mime) => downloads.push({ content, name, mime }), toast() {} }
+  });
+  const project = Model.createProject({ name: 'Example' });
+  await api.Exporter.run('mermaid', project);
+  assert.equal(downloads[0].name, 'Example.mmd');
+  assert.match(downloads[0].content, /^flowchart LR/);
+  assert.equal(downloads[0].mime, 'text/plain;charset=utf-8');
+  await api.Exporter.run('mermaid', project, { includeMarkdown: true });
+  assert.equal(downloads[1].name, 'Example-mermaid.zip');
+  assert.equal(downloads[1].mime, 'application/zip');
+  const zip = Buffer.from(downloads[1].content).toString('utf8');
+  assert.ok(zip.includes('Example.mmd') && zip.includes('Example.md'));
+  assert.ok(zip.includes('```mermaid') && zip.includes('## Resources'));
+});
+
+test('Mermaid export options warn about full details and allow an optional Markdown companion', async () => {
+  const harness = dialogHarness();
+  const pending = harness.api.Dialogs.openExportOptions('mermaid', Model.createProject());
+  assert.equal(harness.dialog.title, 'Export Mermaid');
+  assert.ok(!harness.elements.some((el) => el.label === 'Embed complete blueprint'));
+  assert.ok(harness.elements.some((el) => el.text && el.text.includes('including hidden data')));
+  const details = harness.elements.find((el) => el.tag === 'field' && el.label.includes('Markdown')).children[0];
+  assert.equal(details.checked, false);
+  details.checked = true;
+  harness.dialog.buttons[1].action();
+  harness.dialog.onClose();
+  assert.deepEqual({ ...await pending }, { includeMarkdown: true });
+});
+
 test('export popup supports only applicable formats, warns about hidden data and does not mutate', async () => {
   const project = Model.createProject();
   const before = JSON.stringify(project);

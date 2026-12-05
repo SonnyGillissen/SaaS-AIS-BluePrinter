@@ -89,9 +89,9 @@
 
   /**
    * Run an export.
-   * @param {string} format json | arm | bicep | svg | png | pdf | drawio | archimate
+   * @param {string} format json | arm | bicep | svg | png | pdf | drawio | archimate | mermaid
    * @param {object} project
-   * @param {object} [opts] { embedDiagram: boolean, background: '#RRGGBB'|'transparent' }
+   * @param {object} [opts] { embedDiagram: boolean, background: '#RRGGBB'|'transparent', includeMarkdown: boolean }
    */
   async function run(format, project, opts) {
     const o = opts || {};
@@ -108,6 +108,18 @@
       case 'json':
         download(AISBP.Package.toJson(project), name + '.aisbp.json', MIME.json);
         break;
+      case 'mermaid': {
+        const content = AISBP.Mermaid.toMermaid(project);
+        if (o.includeMarkdown) {
+          download(AISBP.Zip.create([
+            { name: name + '.mmd', content },
+            { name: name + '.md', content: AISBP.Mermaid.toMarkdown(project) }
+          ]), name + '-mermaid.zip', 'application/zip');
+        } else {
+          download(content, name + '.mmd', 'text/plain;charset=utf-8');
+        }
+        break;
+      }
       case 'svg': {
         await prepareIcons(project);
         const doc = AISBP.Render.renderDocument(project, { iconHref: iconResolver(project, false), background });

@@ -54,8 +54,12 @@
   function openExportOptions(format, project) {
     return new Promise((resolve) => {
       let result = null;
-      const embed = h('input', { type: 'checkbox', checked: AISBP.Embedded.enabled() });
-      const body = h('div', {},
+      const embed = format !== 'mermaid' ? h('input', { type: 'checkbox', checked: AISBP.Embedded.enabled() }) : null;
+      const details = format === 'mermaid' ? h('input', { type: 'checkbox', checked: false }) : null;
+      const body = format === 'mermaid' ? h('div', {},
+        h('p', { class: 'note', text: 'Export a Mermaid flowchart (.mmd) with the visible hierarchy, attributes and connections. Mermaid uses automatic layout, not canvas positions, styles or Azure icons. No blueprint is embedded; use JSON for backups.' }),
+        field('Include Markdown resource details (.md) in a ZIP', details, { check: true }),
+        h('p', { class: 'note', text: 'Warning: the optional Markdown report includes all resources, attributes, tags and connections, including hidden data. Review it before sharing.' })) : h('div', {},
         field('Embed complete blueprint', embed, { check: true }),
         h('p', { class: 'note', text: 'Warning: embedding includes the complete blueprint, including hidden resources, attributes, tags, settings and other data not visible in the diagram. Only share it with trusted recipients. Uncheck to export without this hidden data.' }));
       let mode;
@@ -81,13 +85,13 @@
         if (format === 'pdf') body.appendChild(h('p', { class: 'note', text: 'PDF uses an opaque JPEG image and does not support transparency. The selected background also fills the page margins.' }));
       }
       modal({
-        title: 'Export ' + (format === 'archimate' ? 'ArchiMate' : format === 'drawio' ? 'draw.io' : format.toUpperCase()),
+        title: 'Export ' + (format === 'mermaid' ? 'Mermaid' : format === 'archimate' ? 'ArchiMate' : format === 'drawio' ? 'draw.io' : format.toUpperCase()),
         small: true,
         body,
         buttons: [
           { label: 'Cancel' },
           { label: 'Export', primary: true, action: () => {
-            const opts = { embedDiagram: embed.checked };
+            const opts = format === 'mermaid' ? { includeMarkdown: details.checked } : { embedDiagram: embed.checked };
             if (mode && mode.value !== 'style') {
               try {
                 opts.background = AISBP.Render.background(mode.value === 'transparent' ? 'transparent' : color.value, undefined, format !== 'pdf');

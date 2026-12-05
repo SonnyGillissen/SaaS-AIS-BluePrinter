@@ -2,7 +2,7 @@
 
 **Integration Architecture Made Simple.** A visual designer for **Azure Integration Services**
 architectures. Click your environment together, and get an architecture diagram you can export to
-**PNG, PDF, SVG, draw.io and ArchiMate**.
+**PNG, PDF, SVG, draw.io, ArchiMate and Mermaid**.
 
 > 🔒 **Runs entirely in your browser.** By default, AIS BluePrinter stores everything in your
 > browser's **`localStorage`** on your own machine. No account, no server, no tracking: your
@@ -50,6 +50,11 @@ architectures. Click your environment together, and get an architecture diagram 
   even from PNG or PDF. The export popup lets you disable embedding for sharing without hidden
   data and choose a custom or transparent background where supported. `js/config.js` sets the
   embedding default.
+- **Mermaid export**: download a `.mmd` flowchart, optionally bundled with a Markdown resource
+  report in a ZIP. Hierarchy and connections are preserved; Mermaid computes its own layout.
+- **Installable Progressive Web App**: install from a supported browser on HTTPS or localhost.
+  After the first online visit, the app shell works offline with browser-stored blueprints.
+  Azure imports, database storage and uncached remote icons still need a connection.
 - **Runs anywhere**: open `index.html` from disk, or host the static files anywhere (GitHub Pages,
   Azure Static Web Apps, IIS, Apache, nginx). Vanilla HTML/CSS/JS, **zero dependencies, no build
   step**.
