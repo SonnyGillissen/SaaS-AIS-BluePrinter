@@ -3,10 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="AIS BluePrinter - design Azure Integration Services architectures visually and export them to PDF, PNG, SVG, draw.io and ArchiMate.">
+  <meta name="description" content="AIS BluePrinter - design Azure Integration Services architectures visually and export them to PDF, PNG, SVG, draw.io, ArchiMate and Mermaid.">
+  <meta name="theme-color" content="#0d3b66">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; connect-src 'self' https: http:; object-src 'none'; base-uri 'self'; form-action 'none'">
   <title>AIS BluePrinter</title>
   <link rel="icon" id="favicon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/app-icon-192.png">
   <link rel="stylesheet" href="css/app.css">
   <script src="js/ui/theme.js"></script>
 </head>
@@ -39,6 +42,7 @@
             <hr>
             <button type="button" role="menuitem" data-action="export-drawio" data-icon="diagram">draw.io / diagrams.net (.drawio)</button>
             <button type="button" role="menuitem" data-action="export-archimate" data-icon="diagram">ArchiMate exchange format (.xml)</button>
+            <button type="button" role="menuitem" data-action="export-mermaid" data-icon="code">Mermaid flowchart (.mmd)</button>
             <hr role="separator">
             <button type="button" role="menuitem" data-action="export-bicep" data-icon="code">Bicep infrastructure</button>
             <button type="button" role="menuitem" data-action="export-arm" data-icon="code">ARM infrastructure (.json)</button>
@@ -90,6 +94,7 @@
           </select>
         </label>
         <button type="button" data-action="options" data-icon="settings" title="Options: naming conventions, diagram, icons">Options</button>
+        <button type="button" id="install-app" data-icon="export" title="Install AIS BluePrinter on this device" hidden>Install app</button>
         <button type="button" data-action="help" data-icon="help" data-icon-only title="Help and keyboard shortcuts" aria-label="Help"></button>
       </div>
     </nav>
@@ -170,6 +175,7 @@
   <script src="js/export/zip.js"></script>
   <script src="js/export/drawio.js"></script>
   <script src="js/export/archimate.js"></script>
+  <script src="js/export/mermaid.js"></script>
   <script src="js/export/raster.js"></script>
   <!-- User interface -->
   <script src="js/azure/arm.js"></script>
@@ -184,5 +190,6 @@
   <script src="js/ui/exporter.js"></script>
   <script src="js/ui/azure.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/ui/pwa.js"></script>
 </body>
 </html>

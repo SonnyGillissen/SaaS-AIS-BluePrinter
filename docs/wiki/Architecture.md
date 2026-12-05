@@ -10,6 +10,8 @@ risk.
 ```
 index.html              App shell (toolbar, panels, footer with community credit and MS Icons credit)
 azure-callback.html     Sign-in redirect page for Load from Azure
+manifest.webmanifest    Install metadata and app icons (relative deployment scope)
+service-worker.js       Versioned static app-shell cache; API/authentication requests bypass it
 css/app.css             All styles (CSS custom properties; light UI)
 js/config.js            Deployment configuration (storage mode, defaults)
 js/core/                Pure logic, no DOM. Runs in the browser and in Node (unit tests).
@@ -29,6 +31,7 @@ js/export/
   package.js            Configuration package (JSON) export/import
   drawio.js             draw.io (mxfile) export
   archimate.js          ArchiMate Model Exchange File Format export
+  mermaid.js            Mermaid flowchart and optional Markdown resource report
   raster.js             PNG and PDF (minimal PDF writer, no library)
 js/azure/               Load from Azure (browser; testable in Node with a fake fetch)
   arm.js                Azure Resource Manager / Resource Graph client (paging, throttling)
@@ -43,6 +46,7 @@ js/ui/                  Browser-only UI components
   dialogs.js            Options, Projects and Help dialogs
   exporter.js           Runs the exports and downloads the files
   azure.js              Load from Azure dialog (sign-in, scope tree, progress)
+  pwa.js                Secure-context registration, install prompt and update notification
 js/app.js               Bootstrap: wires store, storage, UI, actions, keyboard and clipboard
 server/php/             Optional database storage (API, installer, schemas)
 server/docker/          Docker image and compose files for the one-click installers

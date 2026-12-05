@@ -4,7 +4,7 @@ Use the **Export** menu in the toolbar. Exports are created in your browser and 
 directly; nothing is sent to a server.
 
 Selecting a diagram format opens **Export options** before downloading. Choose whether to
-embed the complete blueprint, then confirm **Export**, or cancel without creating a file.
+embed the complete blueprint (except Mermaid), then confirm **Export**, or cancel without creating a file.
 Configuration package (JSON) exports download directly and always contain the full blueprint.
 
 | Format | File | Use it for |
@@ -17,10 +17,33 @@ Configuration package (JSON) exports download directly and always contain the fu
 | **SVG** | `*.svg` | Lossless vector image for web pages and further editing |
 | **draw.io** | `*.drawio` | Further editing in [draw.io / diagrams.net](https://app.diagrams.net/) (web, desktop, VS Code extension) |
 | **ArchiMate** | `*.archimate.xml` | Enterprise architecture tools: Archi, BiZZdesign, Sparx EA, MEGA, … |
+| **Mermaid** | `*.mmd`, optionally `*-mermaid.zip` | Text-based flowcharts for GitHub, Markdown documentation and Mermaid editors |
 
-Diagram exports use the current display style, detail level and attribute selection, except draw.io and
-ArchiMate, which always include *all* attributes as data. Selection handles and validation
-markers are left out.
+Image exports use the current display style, detail level and attribute selection. draw.io and
+ArchiMate also include *all* attributes as data. Mermaid follows the display selections but
+uses its own layout and styling. Selection handles and validation markers are left out.
+
+## Mermaid and Markdown
+
+Choose **Mermaid flowchart (.mmd)** to export the visible hierarchy as nested subgraphs,
+resources and annotations as text nodes, and labelled one-way or bidirectional connections.
+Dashed connection kinds remain dashed. Selected network attachments are included as labelled
+links. Hidden container levels are flattened and connections to hidden endpoints are omitted.
+Names, type labels, selected attributes and visible tags follow the current display settings.
+
+Mermaid uses automatic left-to-right layout: canvas positions, manual arrow routes, Azure
+icons, annotation formatting and display-style colours are not preserved. Open the `.mmd`
+in a Mermaid-compatible editor or paste its contents into a fenced `mermaid` block in Markdown.
+
+Optionally check **Include Markdown resource details (.md) in a ZIP**. The ZIP contains the
+`.mmd` and a `.md` report with the same diagram, project description/author, full resource
+hierarchy, effective attributes (including inherited tenant/subscription defaults), custom
+properties, tags, network links and connection metadata.
+**The report includes hidden resources and fields; review it before sharing.** It is off by
+default. Both files are generated locally without a Mermaid service or external renderer.
+
+Mermaid and Markdown exports do not embed a native blueprint and cannot be imported back
+into AIS BluePrinter. Keep a `.aisbp.json` backup for exact restoration.
 
 ## Infrastructure export and import
 
@@ -170,7 +193,7 @@ The export popup offers **Style default**, **Custom color**, and, where supporte
 |---|---|---|
 | SVG, PNG, draw.io | Yes | Yes |
 | PDF | Yes, including page margins | No; the diagram is encoded as an opaque JPEG |
-| ArchiMate, JSON | Not applicable | Not applicable |
+| ArchiMate, Mermaid, JSON | Not applicable | Not applicable |
 
 Background overrides apply only to the downloaded file, not to the saved blueprint or its
 embedded configuration. They change the canvas/page background, not resource/container fills

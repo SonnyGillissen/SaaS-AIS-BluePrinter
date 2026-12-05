@@ -25,6 +25,25 @@ async function browserChecks() {
     if (!condition) throw new Error(label);
     results.push(label);
   };
+  const registration = await win.navigator.serviceWorker.ready;
+  if (registration.active.state !== 'activated') await new Promise((resolve) => {
+    registration.active.addEventListener('statechange', () => {
+      if (registration.active.state === 'activated') resolve();
+    });
+  });
+  check(registration.active.state === 'activated', 'PWA service worker caches and activates the complete shell');
+  const shellCache = await win.caches.open((await win.caches.keys()).find((key) => key.startsWith('aisbp-shell-')));
+  check(!!await shellCache.match(new URL('js/export/mermaid.js', win.location.href).href), 'PWA shell includes Mermaid export for offline use');
+  const installButton = doc.getElementById('install-app');
+  let prompted = false;
+  const installEvent = new win.Event('beforeinstallprompt', { cancelable: true });
+  installEvent.prompt = async () => { prompted = true; };
+  installEvent.userChoice = Promise.resolve({ outcome: 'dismissed' });
+  win.dispatchEvent(installEvent);
+  check(installEvent.defaultPrevented && !installButton.hidden, 'Install prompt exposes the accessible toolbar action');
+  installButton.click();
+  await pause();
+  check(prompted && installButton.hidden, 'Install action consumes the prompt and hides after dismissal');
   for (const [width, height] of [[1920, 1080], [1280, 720], [390, 844], [320, 568]]) {
     annotationFrame.style.cssText = 'width:' + width + 'px;height:' + height + 'px';
     await pause();
@@ -82,7 +101,7 @@ async function browserChecks() {
     infrastructureActions[1].dataset.action === 'export-arm' &&
     infrastructureActions[0].previousElementSibling.matches('hr[role="separator"]'),
   'Infrastructure exports are last in the menu behind a divider');
-  check(submenuActions.length === 8 && submenuActions.every((button) => {
+  check(submenuActions.length === 9 && submenuActions.every((button) => {
     const labelStyle = win.getComputedStyle(button.querySelector('.action-label'));
     return labelStyle.position !== 'absolute' && labelStyle.clipPath === 'none' && button.querySelector('.action-label').getBoundingClientRect().width > 1 && win.getComputedStyle(button.querySelector('.action-icon')).marginRight === '6px';
   }), 'Export submenu retains visible labels and icon spacing while toolbar labels are hidden');
@@ -565,6 +584,18 @@ async function browserChecks() {
   }
   await A.app.actions.exportAs('json');
   check(!doc.querySelector('dialog') && downloads.pop().name.endsWith('.aisbp.json'), 'JSON downloads directly');
+  for (const includeMarkdown of [false, true]) {
+    const pending = A.app.actions.exportAs('mermaid');
+    const mermaidDialog = doc.querySelector('dialog');
+    check(mermaidDialog.textContent.includes('including hidden data') && !mermaidDialog.querySelector('select'), 'Mermaid dialog explains Markdown disclosure without unsupported background options');
+    const details = mermaidDialog.querySelector('input[type="checkbox"]');
+    check(details && !details.checked && mermaidDialog.querySelectorAll('input[type="checkbox"]').length === 1, 'Mermaid has only an opt-in Markdown checkbox');
+    details.checked = includeMarkdown;
+    Array.from(mermaidDialog.querySelectorAll('button')).find((button) => button.textContent === 'Export').click();
+    await pending;
+    const file = downloads.pop();
+    check(file.name.endsWith(includeMarkdown ? '-mermaid.zip' : '.mmd'), 'Mermaid action downloads the selected source or ZIP companion');
+  }
 
   // Exercise routing gestures in the real SVG canvas, including zoomed coordinates.
   const routeProject = A.Model.createProject();
@@ -959,11 +990,11 @@ test('real browser export dialogs, raster alpha and PDF margins', { skip: !brows
       return;
     }
     if (req.url === '/checks') { res.setHeader('Content-Type', 'text/html'); res.end(html); return; }
-    const file = path.resolve(root, '.' + decodeURIComponent(req.url.split('?')[0]));
+    const file = path.resolve(root, '.' + decodeURIComponent(req.url.split('?')[0] === '/' ? '/index.html' : req.url.split('?')[0]));
     if (!file.startsWith(root + path.sep)) { res.writeHead(403); res.end(); return; }
     fs.readFile(file, (error, bytes) => {
       if (error) { res.writeHead(404); res.end(); return; }
-      const types = { '.js': 'application/javascript', '.html': 'text/html', '.css': 'text/css' };
+      const types = { '.js': 'application/javascript', '.html': 'text/html', '.css': 'text/css', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml' };
       res.setHeader('Content-Type', types[path.extname(file)] || 'application/octet-stream');
       res.end(bytes);
     });
